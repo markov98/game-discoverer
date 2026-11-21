@@ -110,9 +110,21 @@ export default function FavoriteGames() {
 
   if (!isAuthReady || (user && isLoading)) {
     return (
-      <p className="mt-8 text-sm text-game-text-dim" role="status">
-        Loading favorites...
-      </p>
+      <div
+        aria-busy="true"
+        aria-label="Loading favorites"
+        className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
+        role="status"
+      >
+        {Array.from({ length: 6 }, (_, index) => (
+          <div key={index}>
+            <div className="aspect-[4/3] animate-pulse bg-game-surface-image" />
+            <div className="border-b border-game-border-muted py-4">
+              <div className="h-6 w-3/4 animate-pulse rounded-sm bg-game-surface-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
     );
   }
 
