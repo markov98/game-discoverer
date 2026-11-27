@@ -27,9 +27,7 @@ The project is deployed here: [game-discoverer.vercel.app](game-discoverer.verce
 - [Firebase Authentication](https://firebase.google.com/docs/auth)
 - RAWG API for game data
 
-## Backend Choice
-
-Firebase was chosen over Supabase because its free tier does not pause the database after periods of inactivity, making it a better fit for this project.
+See [Project decisions](docs/decisions.md) for the reasoning behind key technology choices.
 
 ## Getting Started
 
