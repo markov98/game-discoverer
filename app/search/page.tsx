@@ -61,21 +61,10 @@ export default async function AdvancedSearch({
           )}
 
           <form action="/" className="mt-8 grid gap-5 border-t border-game-border-strong pt-6 sm:grid-cols-2 lg:grid-cols-4" method="get">
-            <label className="grid content-start gap-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">
+            <label className="grid content-start gap-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted sm:col-span-2 lg:col-span-2">
               Game title
               <input className="h-11 w-full border border-game-border bg-game-surface px-3 text-sm font-normal normal-case tracking-normal text-game-text outline-none focus:border-game-accent" name="search" placeholder="Any title" type="search" defaultValue={search} />
             </label>
-            <fieldset className="min-w-0">
-              <legend className="text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">Genres</legend>
-              <div className="mt-2 grid h-44 grid-cols-2 content-start gap-x-3 gap-y-1 overflow-y-auto border border-game-border bg-game-surface p-3">
-                {filterOptions.genres.map((item) => (
-                  <label className="flex min-w-0 items-start gap-2 py-1 text-xs font-normal leading-4 text-game-text-dim" key={item.id}>
-                    <input className="mt-0.5 shrink-0 accent-game-accent" defaultChecked={genres.includes(item.slug)} name="genre" type="checkbox" value={item.slug} />
-                    <span className="break-words">{item.name}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             <label className="grid content-start gap-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">
               Platform
               <select className="h-11 w-full border border-game-border bg-game-surface px-3 text-sm font-normal normal-case tracking-normal text-game-text outline-none focus:border-game-accent" defaultValue={platform} name="platform">
@@ -92,7 +81,18 @@ export default async function AdvancedSearch({
                 ))}
               </select>
             </label>
-            <fieldset className="min-w-0">
+            <fieldset className="min-w-0 sm:col-span-1 lg:col-span-2">
+              <legend className="text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">Genres</legend>
+              <div className="mt-2 grid h-44 grid-cols-2 content-start gap-x-3 gap-y-1 overflow-y-auto border border-game-border bg-game-surface p-3">
+                {filterOptions.genres.map((item) => (
+                  <label className="flex min-w-0 items-start gap-2 py-1 text-xs font-normal leading-4 text-game-text-dim" key={item.id}>
+                    <input className="mt-0.5 shrink-0 accent-game-accent" defaultChecked={genres.includes(item.slug)} name="genre" type="checkbox" value={item.slug} />
+                    <span className="break-words">{item.name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="min-w-0 sm:col-span-1 lg:col-span-2">
               <legend className="text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">Tags</legend>
               <div className="mt-2 grid h-44 grid-cols-2 content-start gap-x-3 gap-y-1 overflow-y-auto border border-game-border bg-game-surface p-3">
                 {filterOptions.tags.map((item) => (
