@@ -6,6 +6,7 @@ import type {
   RawgListResponse,
 } from "./types";
 import { fetchFromRawg } from "./rawg-client";
+import { normalizeReleaseYear } from "./release-years";
 
 const developerGamesPageSize = 20;
 
@@ -17,6 +18,7 @@ type FetchGamesOptions = {
   genre?: string;
   platform?: string;
   tag?: string;
+  year?: string;
   developer?: string;
 };
 
@@ -28,8 +30,11 @@ async function fetchGames({
   genre,
   platform,
   tag,
+  year,
   developer,
 }: FetchGamesOptions = {}): Promise<RawgListResponse<Game>> {
+  const releaseYear = normalizeReleaseYear(year ?? "");
+
   return fetchFromRawg<RawgListResponse<Game>>("/games", {
     search: query,
     page,
@@ -38,6 +43,7 @@ async function fetchGames({
     genres: genre,
     platforms: platform,
     tags: tag,
+    dates: releaseYear ? `${releaseYear}-01-01,${releaseYear}-12-31` : undefined,
     developers: developer,
   });
 }

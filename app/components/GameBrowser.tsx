@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Game } from "../lib/types";
 import { formatReleaseDate } from "../lib/formatters";
+import { getReleaseYears } from "../lib/release-years";
 
-export function Search({ genre, platform, query, tag }: { genre: string; platform: string; query: string; tag: string }) {
+export function Search({ genre, platform, query, tag, year }: { genre: string; platform: string; query: string; tag: string; year: string }) {
   return (
     <form
       className="mt-9 flex max-w-xl items-center gap-2 border-b border-game-text-quiet pb-3 focus-within:border-game-accent"
@@ -23,6 +24,7 @@ export function Search({ genre, platform, query, tag }: { genre: string; platfor
       {genre && <input type="hidden" name="genre" value={genre} />}
       {platform && <input type="hidden" name="platform" value={platform} />}
       {tag && <input type="hidden" name="tag" value={tag} />}
+      {year && <input type="hidden" name="year" value={year} />}
       <button className="text-xs font-bold uppercase tracking-[0.18em] text-game-accent transition hover:text-game-accent-hover" type="submit">
         Search
       </button>
@@ -38,6 +40,7 @@ function GameBrowser({
   platform,
   search,
   tag,
+  year,
   totalPages,
 }: {
   currentPage: number;
@@ -47,6 +50,7 @@ function GameBrowser({
   platform: string;
   search: string;
   tag: string;
+  year: string;
   totalPages: number;
 }) {
   const gridGames = games;
@@ -60,6 +64,7 @@ function GameBrowser({
     if (genre) params.set("genre", genre);
     if (platform) params.set("platform", platform);
     if (tag) params.set("tag", tag);
+    if (year) params.set("year", year);
     params.set("page", String(page));
     return `${filterHref(params)}#discover`;
   };
@@ -91,7 +96,9 @@ function GameBrowser({
         ].map((item) => {
           const params = new URLSearchParams();
           if (search) params.set("search", search);
+          if (platform) params.set("platform", platform);
           if (tag) params.set("tag", tag);
+          if (year) params.set("year", year);
           if (item.value) params.set("genre", item.value);
           if (item.value || search) params.set("page", "1");
 
@@ -126,6 +133,7 @@ function GameBrowser({
           if (search) params.set("search", search);
           if (genre) params.set("genre", genre);
           if (tag) params.set("tag", tag);
+          if (year) params.set("year", year);
           if (item.value) params.set("platform", item.value);
           if (item.value || genre || search) params.set("page", "1");
 
@@ -142,6 +150,25 @@ function GameBrowser({
           );
         })}
       </div>
+
+      <form action="/" className="mt-5 flex flex-wrap items-end gap-3" method="get">
+        {search && <input name="search" type="hidden" value={search} />}
+        {genre && <input name="genre" type="hidden" value={genre} />}
+        {platform && <input name="platform" type="hidden" value={platform} />}
+        {tag && <input name="tag" type="hidden" value={tag} />}
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">
+          Release year
+          <select className="h-10 min-w-36 border border-game-border bg-game-surface px-3 text-sm font-normal normal-case tracking-normal text-game-text outline-none focus:border-game-accent" defaultValue={year} name="year">
+            <option value="">Any year</option>
+            {getReleaseYears().map((releaseYear) => (
+              <option key={releaseYear} value={releaseYear}>{releaseYear}</option>
+            ))}
+          </select>
+        </label>
+        <button className="h-10 border border-game-border px-4 text-xs font-bold uppercase tracking-[0.12em] text-game-text-dim transition hover:border-game-accent hover:text-game-text" type="submit">
+          Apply year
+        </button>
+      </form>
 
       {isLoading ? (
         <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading games">

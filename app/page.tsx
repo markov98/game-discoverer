@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchGames } from "./lib/games";
 import { formatReleaseDate } from "./lib/formatters";
 import { isRawgUnavailable } from "./lib/rawg-client";
+import { normalizeReleaseYear } from "./lib/release-years";
 
 const pageSize = 12;
 const catalogUnavailableMessage = "The game catalog is temporarily unavailable because RAWG can't be reached. Please try again later.";
@@ -13,9 +14,9 @@ export const metadata: Metadata = {
   title: "Discover games | GameDiscoverer",
 };
 
-async function getDiscoverGames(query: string, genre: string, platform: string, tag: string, page: number) {
+async function getDiscoverGames(query: string, genre: string, platform: string, tag: string, year: string, page: number) {
   try {
-    const data = await fetchGames({ query, page, pageSize, genre, platform, tag });
+    const data = await fetchGames({ query, page, pageSize, genre, platform, tag, year });
     return { games: data.results, total: data.count, error: null };
   } catch (error) {
     return {
@@ -37,17 +38,19 @@ function filterValue(value: string | string[] | undefined): string {
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string | string[]; genre?: string | string[]; platform?: string | string[]; tag?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ search?: string | string[]; genre?: string | string[]; platform?: string | string[]; tag?: string | string[]; year?: string | string[]; page?: string | string[] }>;
 }) {
   const params = await searchParams;
   const search = firstValue(params.search);
   const genre = filterValue(params.genre);
   const platform = filterValue(params.platform);
   const tag = filterValue(params.tag);
+  const requestedYear = firstValue(params.year);
+  const year = normalizeReleaseYear(requestedYear);
   const pageParam = firstValue(params.page) || "1";
   const requestedPage = Number.parseInt(pageParam, 10);
   const currentPage = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const { games, total, error } = await getDiscoverGames(search, genre, platform, tag, currentPage);
+  const { games, total, error } = await getDiscoverGames(search, genre, platform, tag, year, currentPage);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const featuredGame = games[0];
 
@@ -62,7 +65,7 @@ export default async function Home({
             <h1 className="max-w-2xl font-serif text-5xl leading-[0.95] tracking-[-0.04em] text-game-text sm:text-7xl">
               Follow your curiosity.
             </h1>
-            <Search genre={genre} platform={platform} query={search} tag={tag} />
+            <Search genre={genre} platform={platform} query={search} tag={tag} year={year} />
           </div>
 
           {featuredGame && (
@@ -89,7 +92,7 @@ export default async function Home({
       </section>
 
       <GameBrowser
-        key={JSON.stringify([search, genre, platform, tag, currentPage])}
+        key={JSON.stringify([search, genre, platform, tag, year, currentPage])}
         currentPage={Math.min(currentPage, totalPages)}
         error={error}
         games={games}
@@ -97,6 +100,7 @@ export default async function Home({
         search={search}
         platform={platform}
         tag={tag}
+        year={year}
         totalPages={totalPages}
       />
 

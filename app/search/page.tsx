@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchSearchFilterOptions } from "../lib/catalogs";
 import { isRawgUnavailable } from "../lib/rawg-client";
+import { getReleaseYears, normalizeReleaseYear } from "../lib/release-years";
 
 export const metadata: Metadata = {
   title: "Advanced game search | GameDiscoverer",
@@ -15,6 +16,7 @@ type SearchParams = {
   genre?: string | string[];
   platform?: string | string[];
   tag?: string | string[];
+  year?: string | string[];
 };
 
 function firstValue(value: string | string[] | undefined): string {
@@ -36,6 +38,8 @@ export default async function AdvancedSearch({
   const genres = normalizeValues(params.genre);
   const platform = firstValue(params.platform);
   const tags = normalizeValues(params.tag);
+  const requestedYear = firstValue(params.year);
+  const year = normalizeReleaseYear(requestedYear);
   const { filterOptions, filterOptionsError } = await fetchSearchFilterOptions()
     .then((filterOptions) => ({ filterOptions, filterOptionsError: null }))
     .catch((error: unknown) => ({
@@ -49,7 +53,7 @@ export default async function AdvancedSearch({
         <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 lg:px-12 lg:py-20">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-game-accent">The library</p>
           <h1 className="mt-3 font-serif text-4xl text-game-text sm:text-5xl">Advanced search</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-game-text-dim">Find games by title, platform, genre, and tags.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-game-text-dim">Find games by title, platform, genre, tags, and release year.</p>
           {filterOptionsError && (
             <p className="mt-4 max-w-2xl text-sm text-game-text-muted" role="alert">
               {filterOptionsError}
@@ -77,6 +81,15 @@ export default async function AdvancedSearch({
               <select className="h-11 w-full border border-game-border bg-game-surface px-3 text-sm font-normal normal-case tracking-normal text-game-text outline-none focus:border-game-accent" defaultValue={platform} name="platform">
                 <option value="">Any platform</option>
                 {filterOptions.platforms.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </label>
+            <label className="grid content-start gap-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-muted">
+              Release year
+              <select className="h-11 w-full border border-game-border bg-game-surface px-3 text-sm font-normal normal-case tracking-normal text-game-text outline-none focus:border-game-accent" defaultValue={year} name="year">
+                <option value="">Any year</option>
+                {getReleaseYears().map((releaseYear) => (
+                  <option key={releaseYear} value={releaseYear}>{releaseYear}</option>
+                ))}
               </select>
             </label>
             <fieldset className="min-w-0">

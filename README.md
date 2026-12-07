@@ -8,7 +8,7 @@ The project is deployed here: [game-discoverer.vercel.app](game-discoverer.verce
 
 - Search games by title from the home page and advanced search page
 - Browse and search developers, ordered by game count
-- Filter results by genre, platform, and tags
+- Filter results by genre, platform, tags, and release year
 - Browse a featured game highlight, library cards, and pagination
 - Scroll through a developer's games, loaded a page at a time
 - View game ratings, release dates, genres, descriptions, and metadata
@@ -100,9 +100,10 @@ The home page accepts these query parameters:
 - `genre` for a RAWG genre slug (supports multiple values)
 - `platform` for a RAWG platform ID
 - `tag` for a RAWG tag slug (supports multiple values)
+- `year` for the game's release year
 - `page` for pagination
 
-Example: `/?search=elden%20ring&genre=role-playing-games-rpg&tag=singleplayer&page=1`
+Example: `/?search=elden%20ring&genre=role-playing-games-rpg&tag=singleplayer&year=2022&page=1`
 
 The developer directory accepts `search` for a developer name and `page` for pagination. For example: `/developers?search=valve&page=2`.
 
