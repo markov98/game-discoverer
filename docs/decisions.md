@@ -2,6 +2,10 @@
 
 ## Next.js
 
+## RAWG API
+
+I chose RAWG because it is easy to use and has a large catalog of games. However, its reliability has been disappointing: the API can be unavailable for days at a time.
+
 ## Firebase instead of Supabase
 
 Firebase was chosen over Supabase because its free tier does not pause the database after periods of inactivity, making it a better fit for this project.
