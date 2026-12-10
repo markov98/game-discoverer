@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Game } from "../lib/types";
 import { formatReleaseDate } from "../lib/formatters";
 import { getReleaseYears } from "../lib/release-years";
@@ -54,10 +55,42 @@ function GameBrowser({
   totalPages: number;
 }) {
   const gridGames = games;
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPickingRandomGame, setIsPickingRandomGame] = useState(false);
+  const [randomGameError, setRandomGameError] = useState("");
   const handleNavigation = () => setIsLoading(true);
   const filterHref = (params: URLSearchParams) =>
     params.toString() ? `/?${params.toString()}` : "/";
+  const handleRandomGame = async () => {
+    if (isPickingRandomGame) return;
+
+    setIsPickingRandomGame(true);
+    setRandomGameError("");
+
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (genre) params.set("genre", genre);
+    if (platform) params.set("platform", platform);
+    if (tag) params.set("tag", tag);
+    if (year) params.set("year", year);
+
+    try {
+      const response = await fetch(`/api/games/random?${params.toString()}`);
+      const data: { game?: Game; error?: string } = await response.json();
+
+      if (!response.ok || !data.game) {
+        setRandomGameError(data.error ?? "Could not find a random game. Please try again.");
+        return;
+      }
+
+      router.push(`/games/${data.game.id}`);
+    } catch {
+      setRandomGameError("Could not find a random game. Please try again.");
+    } finally {
+      setIsPickingRandomGame(false);
+    }
+  };
   const pageHref = (page: number) => {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
@@ -76,7 +109,22 @@ function GameBrowser({
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-game-accent">The library</p>
           <h2 className="mt-3 font-serif text-4xl tracking-[-0.03em] text-game-text">Explore</h2>
         </div>
+        {!error && gridGames.length > 0 && (
+          <button
+            className="self-start border border-game-accent px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-game-accent transition hover:bg-game-accent hover:text-game-ink disabled:cursor-wait disabled:opacity-60 sm:self-auto"
+            disabled={isPickingRandomGame}
+            onClick={handleRandomGame}
+            type="button"
+          >
+            {isPickingRandomGame ? "Finding a game..." : "Random game"}
+          </button>
+        )}
       </div>
+      {randomGameError && (
+        <p className="mt-4 text-sm text-game-text-muted" role="alert">
+          {randomGameError}
+        </p>
+      )}
 
       <div className="mt-8 flex gap-2 overflow-x-auto pb-2" aria-label="Game genres">
         {[

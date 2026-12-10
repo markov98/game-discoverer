@@ -9,6 +9,7 @@ import { fetchFromRawg } from "./rawg-client";
 import { normalizeReleaseYear } from "./release-years";
 
 const developerGamesPageSize = 20;
+const randomGamePageSize = 40;
 
 type FetchGamesOptions = {
   query?: string;
@@ -46,6 +47,30 @@ async function fetchGames({
     dates: releaseYear ? `${releaseYear}-01-01,${releaseYear}-12-31` : undefined,
     developers: developer,
   });
+}
+
+async function fetchRandomGame(
+  options: Omit<FetchGamesOptions, "page" | "pageSize"> = {},
+): Promise<Game | null> {
+  const firstPage = await fetchGames({ ...options, page: 1, pageSize: randomGamePageSize });
+
+  if (firstPage.count <= 0 || firstPage.results.length === 0) {
+    return null;
+  }
+
+  const randomIndex = Math.floor(Math.random() * firstPage.count);
+  const randomPage = Math.floor(randomIndex / randomGamePageSize) + 1;
+  const pageData = randomPage === 1
+    ? firstPage
+    : await fetchGames({ ...options, page: randomPage, pageSize: randomGamePageSize });
+
+  if (pageData.results.length === 0) {
+    return null;
+  }
+
+  return pageData.results[randomIndex % randomGamePageSize]
+    ?? pageData.results[Math.floor(Math.random() * pageData.results.length)]
+    ?? null;
 }
 
 async function fetchGameDetails(gameId: number): Promise<GameDetails> {
@@ -128,6 +153,7 @@ async function fetchGameStores(gameId: number): Promise<GameStore[]> {
 
 export {
   fetchGames,
+  fetchRandomGame,
   fetchGameDetails,
   fetchGamesByDeveloper,
   fetchDeveloperGames,
