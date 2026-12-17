@@ -7,6 +7,7 @@ The project is deployed here: [game-discoverer.vercel.app](game-discoverer.verce
 ## Features
 
 - Search games by title from the home page and advanced search page
+- Open a random game with the random game button
 - Browse and search developers, ordered by game count
 - Filter results by genre, platform, tags, and release year
 - Browse a featured game highlight, library cards, and pagination
