@@ -59,6 +59,7 @@ function GameBrowser({
   const [isLoading, setIsLoading] = useState(false);
   const [isPickingRandomGame, setIsPickingRandomGame] = useState(false);
   const [randomGameError, setRandomGameError] = useState("");
+  const hasActiveFilters = Boolean(search || genre || platform || tag || year);
   const handleNavigation = () => setIsLoading(true);
   const filterHref = (params: URLSearchParams) =>
     params.toString() ? `/?${params.toString()}` : "/";
@@ -216,6 +217,15 @@ function GameBrowser({
         <button className="h-10 border border-game-border px-4 text-xs font-bold uppercase tracking-[0.12em] text-game-text-dim transition hover:border-game-accent hover:text-game-text" type="submit">
           Apply year
         </button>
+        {hasActiveFilters && (
+          <Link
+            className="flex h-10 items-center px-2 text-xs font-bold uppercase tracking-[0.12em] text-game-text-dim transition hover:text-game-accent"
+            href="/"
+            onClick={handleNavigation}
+          >
+            Clear all filters
+          </Link>
+        )}
       </form>
 
       {isLoading ? (
